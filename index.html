@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>I Tried This For You 💖</title>
+<style>
+body{margin:0;font-family:Arial;color:white;text-align:center;font-size:28px;overflow:hidden;animation:bgShift 14s infinite alternate;}
+@keyframes bgShift{0%{background:#ff4d6d;}50%{background:#ff8fab;}100%{background:#ff4d6d;}}
+.container{padding:20px;}
+button{font-size:26px;padding:14px 36px;margin:10px;border-radius:14px;border:none;cursor:pointer;}
+.yes{background:#00cc66;color:white;}
+.no{background:#ff4d4d;color:white;}
+.heart{position:fixed;font-size:22px;animation:float 6s linear infinite;}
+@keyframes float{0%{bottom:-20px;opacity:0;}50%{opacity:1;}100%{bottom:100%;opacity:0;}}
+.box{display:inline-block;width:110px;height:110px;background:#ffe0f0;margin:10px;border-radius:16px;line-height:110px;font-size:20px;color:#333;cursor:pointer;}
+.card{display:inline-block;width:60px;height:60px;background:#fff;margin:6px;border-radius:10px;line-height:60px;font-size:24px;color:#ff4d6d;cursor:pointer;}
+.cinnaCatch{font-size:60px;cursor:pointer;position:fixed;}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="music1.mp3" loop></audio>
+<audio id="popSound" src="pop.mp3"></audio>
+
+<div class="container">
+  <div id="screen"></div>
+</div>
+
+<script>
+const bgMusic = document.getElementById("bgMusic");
+const popSound = document.getElementById("popSound");
+const screen = document.getElementById("screen");
+
+function pop(){ popSound.currentTime = 0; popSound.play(); }
+
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="💖";
+  h.style.left=Math.random()*100+"%";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},1000);
+
+// START
+function startSurprise(){
+  pop();
+  bgMusic.play();
+  screen.innerHTML = `
+    <h1>Bebo 💖</h1>
+    <h2>I want to ask you some cute questions first...</h2>
+    <button class="yes" onclick="showQuestion()">I'm Ready</button>
+  `;
+}
+
+// QUESTIONS
+let qIndex=0;
+const questions=[
+  "Do you love me, Bebo? 💖",
+  "Are you happy with me? 😊",
+  "Will you always stay with me? 💕"
+];
+
+function showQuestion(){
+  screen.innerHTML = `
+    <h1>${questions[qIndex]}</h1>
+    <button class="yes" onclick="answerYes()">YES</button>
+    <button class="no" onclick="answerNo()">NO</button>
+  `;
+}
+function answerYes(){
+  pop();
+  qIndex++;
+  if(qIndex < questions.length){ showQuestion(); }
+  else{ tapGame(); }
+}
+function answerNo(){ pop(); alert("No is not allowed 😜"); }
+
+// GAME 1 TAP
+let taps=0;
+function tapGame(){
+  taps=0;
+  screen.innerHTML = `
+    <h1>Game 1 🎯</h1>
+    <h2>Tap the heart 5 times!</h2>
+    <button class="yes" onclick="tapHeart()">💖 TAP</button>
+    <h2 id="tapCount">0 / 5</h2>
+  `;
+}
+function tapHeart(){
+  pop();
+  taps++;
+  document.getElementById("tapCount").innerText = taps+" / 5";
+  if(taps>=5){ memoryFlipGame(); }
+}
+
+// GAME 2 MEMORY (20 cards)
+let firstCard=null, matchCount=0;
+const memIcons=["💖","💖","😍","😍","💙","💙","💛","💛","💜","💜","🩵","🩵","💕","💕","🌸","🌸","✨","✨","🐶","🐶"];
+
+function shuffle(a){ return a.sort(()=>Math.random()-0.5); }
+
+function memoryFlipGame(){
+  firstCard=null; matchCount=0;
+  let html="<h1>Game 2 🧠 Memory</h1><h2>Match all pairs!</h2>";
+  shuffle(memIcons).forEach(icon=>{
+    html += `<div class="card" onclick="flipCard(this,'${icon}')">❓</div>`;
+  });
+  screen.innerHTML = html;
+}
+
+function flipCard(el,icon){
+  pop();
+  if(el.innerHTML !== "❓") return;
+  el.innerHTML = icon;
+  if(!firstCard){ firstCard={el,icon}; }
+  else{
+    if(firstCard.icon === icon){
+      matchCount++;
+      firstCard=null;
+      if(matchCount >= 10){ favNumberGame(); }
+    } else {
+      setTimeout(()=>{
+        el.innerHTML="❓";
+        firstCard.el.innerHTML="❓";
+        firstCard=null;
+      },700);
+    }
+  }
+}
+
+// GAME 3 FAV NUMBER
+function favNumberGame(){
+  screen.innerHTML = `
+    <h1>Game 3 🔢</h1>
+    <h2>Guess my favourite number</h2>
+    <button class="yes" onclick="checkNum(7)">7</button>
+    <button class="yes" onclick="checkNum(10)">10</button>
+    <button class="yes" onclick="checkNum(4)">4</button>
+    <button class="yes" onclick="checkNum(2)">2</button>
+  `;
+}
+function checkNum(n){
+  pop();
+  if(n===10){ favColorGame(); }
+  else{ alert("Try again 😜"); }
+}
+
+// GAME 4 FAV COLOR
+function favColorGame(){
+  screen.innerHTML = `
+    <h1>Game 4 🎨</h1>
+    <h2>Guess my favourite color</h2>
+    <button class="yes" onclick="checkColor('Black')">Black</button>
+    <button class="yes" onclick="checkColor('Green')">Green</button>
+    <button class="yes" onclick="checkColor('Yellow')">Yellow</button>
+    <button class="yes" onclick="checkColor('Purple')">Purple</button>
+  `;
+}
+function checkColor(c){
+  pop();
+  if(c==='Black'){ footballGame(); }
+  else{ alert("Nope 😜"); }
+}
+
+// GAME 5 FOOTBALL
+function footballGame(){
+  screen.innerHTML = `
+    <h1>Game 5 ⚽</h1>
+    <h2>ME _ _ I</h2>
+    <button class="yes" onclick="footballNext()">Messi</button>
+    <button class="yes" onclick="alert('Wrong 😜')">Ronaldo</button>
+  `;
+}
+function footballNext(){ cinnaCatchGame(); }
+
+// GAME 6 CINNA CATCH
+let catches=0, cinnaEl=null;
+function cinnaCatchGame(){
+  catches=0;
+  screen.innerHTML = `<h1>Game 6 🐶</h1><h2>Catch Cinnamoroll 6 times!</h2>`;
+  spawnCinna();
+}
+function spawnCinna(){
+  if(cinnaE
